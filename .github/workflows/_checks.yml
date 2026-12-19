@@ -78,7 +78,7 @@ jobs:
       - if: matrix.python-version != '3.11'
         run: uv pip compile pyproject.toml --all-extras --resolution lowest-direct --no-build -o floors.txt
       - run: uv pip install -r pyproject.toml --all-extras --group dev --constraints floors.txt --no-build
-      - run: uv run --no-sync pytest .
+      - run: uv run --no-sync pytest tests
 
   broker-integration:
     runs-on: ubuntu-latest
