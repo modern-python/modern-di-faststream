@@ -80,6 +80,27 @@ jobs:
       - run: uv pip install -r pyproject.toml --all-extras --group dev --constraints floors.txt --no-build
       - run: uv run --no-sync pytest .
 
+  broker-integration:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.15"]
+    services:
+      nats:
+        image: nats:2
+        ports:
+          - 4222:4222
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v8.2.0
+      - run: uv python install ${{ matrix.python-version }}
+      - run: uv python pin ${{ matrix.python-version }}
+      - run: uv lock --upgrade
+      - run: uv run pytest integration_tests
+        env:
+          FASTSTREAM_TEST_NATS_URL: nats://127.0.0.1:4222
+
   links:
     runs-on: ubuntu-latest
     steps:
